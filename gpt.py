@@ -18,7 +18,7 @@ dropout = 0.2 # Dropout rate for regularization.
 # ------------
 
 torch.manual_seed(1337)
-input_file = 'satranc.txt'
+input_file = 'forsa.txt'
 with open(input_file, 'r', encoding='utf-8') as f:
     text = f.read()
 
