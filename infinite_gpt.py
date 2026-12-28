@@ -7,7 +7,7 @@ from gpt_model import GPTLanguageModel, block_size
 
 # modelini yükle
 device = 'cuda' if torch.cuda.is_available() else 'mps'
-input_file = 'satranc.txt'
+input_file = 'forsa.txt'
 
 # karakter mapping tekrar lazım
 with open(input_file, 'r', encoding='utf-8') as f:

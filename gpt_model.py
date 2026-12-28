@@ -18,7 +18,7 @@ dropout = 0.2
 
 torch.manual_seed(1337)
 
-input_file = 'satranc.txt'
+input_file = 'forsa.txt'
 # wget https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt
 with open(input_file, 'r', encoding='utf-8') as f:
     text = f.read()
