@@ -1,62 +1,62 @@
-# GPT (Generative Pre-trained Transformer) Architecture: Built From Scratch
+# GPT from Scratch
 
-This repository contains a foundational implementation of the **Generative Pre-trained Transformer (GPT)** model, built entirely **from scratch** using core Python libraries. The architecture is derived directly from the seminal paper, **"Attention Is All You Need"** (Vaswani et al., 2017).
+> **Archived learning project.** This repository is kept as a record and is not developed further. The later study project is [llm-from-scratch](https://github.com/Decuayer/llm-from-scratch).
 
-The project aims to provide a deep, practical understanding of the underlying mathematical and algorithmic mechanisms of modern Large Language Models (LLMs) by avoiding high-level deep learning frameworks.
+A small character-level GPT in PyTorch, written while following Andrej Karpathy's lecture [*Let's build GPT: from scratch, in code, spelled out*](https://www.youtube.com/watch?v=kCc8FmEb1nY). The model code follows the lecture code closely; it is not an original architecture.
 
----
+## Contents
 
-## 🎯 Architecture and Core Implementation
+| File | Purpose |
+| --- | --- |
+| `gpt_dev.ipynb` | Study notebook with notes in Turkish: tokenization, batching, self-attention, transformer blocks |
+| `gpt.py` | Defines the model, trains it on a text file and saves the weights |
+| `gpt_model.py` | The model classes only, imported by `infinite_gpt.py` |
+| `infinite_gpt.py` | Loads saved weights and prints generated characters until you press Ctrl+C |
+| `satranc.txt`, `nutuk.txt` | Turkish texts used as training data (see [Sources](#sources-and-license)) |
 
-The model adopts the characteristic **Decoder-only** structure of the GPT framework, which is optimized for **autoregressive generation**—predicting the next token in a sequence based on the preceding context.
+## Model
 
-### Key Components Coded from the Transformer Paper:
+| Setting | Value |
+| --- | --- |
+| Tokens | Single characters |
+| Context length | 256 |
+| Embedding size | 256 |
+| Attention heads | 6 |
+| Transformer blocks | 6 |
+| Dropout | 0.2 |
+| Parameters | 4.82 million with `satranc.txt` |
 
-The project meticulously implements the core mechanisms detailed in the paper, focusing on mathematical fidelity:
+Differences from the lecture: Turkish training texts, a separate module for the model, and the script for continuous generation.
 
-1.  **Masked Multi-Head Self-Attention:**
-    * Crucial for language modeling, this mechanism ensures that during training and generation, a token can only attend to tokens that **precede it** in the sequence (the historical context).
-    * **Statistical Expression:** The standard Scaled Dot-Product Attention formula is used, incorporating an **upper-triangular mask ($M$)** to block future information: $Attention(Q, K, V) = \text{Softmax}\left(\frac{QK^T}{\sqrt{d_k}} + M\right)V$. 
+## Getting started
 
-2.  **Positional Encoding:**
-    * Given the architecture's parallel processing nature, sinusoidal (or learned) vectors are added to the input embeddings to inject information about the **relative position** of each token in the sequence.
+```bash
+git clone https://github.com/Decuayer/gpt-from-scratch.git
+cd gpt-from-scratch
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
-3.  **Normalization and Feed-Forward Networks (FFN):**
-    * **Layer Normalization** is applied immediately before each sub-layer (Attention and FFN) output, followed by **Residual Connections** for stable training dynamics.
-    * The **Position-wise Feed-Forward Networks** (two linear layers) are integrated after each attention block to introduce non-linearity and positional processing.
+python gpt.py            # trains and writes model_satranc.pth
+python infinite_gpt.py   # generates text, stop with Ctrl+C
+```
 
----
+`gpt.py` trains for 500 steps by default (`max_iters`). To use another text, change `input_file` in all three scripts.
 
-## ✨ Unique Feature: Input-Free Logical Generation
+The installation, a shortened training run of 21 steps and the generation script were checked on 28 December 2026 with Python 3.12 on an Apple silicon Mac.
 
-A key feature developed in this repository is an **autonomous generation loop** that bypasses traditional conditional prompting.
+## Known limitations
 
-* **Mechanism:** Using the model's successfully trained weights, the mechanism initiates sequence generation from a single **seed token** (e.g., `[BOS]` or a random word) and proceeds to generate long-form, **logically coherent sequences without external input**.
-* **Analytical Value:** This demonstrates the model's ability to intrinsically capture the **statistical distribution** and syntactic structure of the language embedded within its latent space, unguided by a specific prompt context.
+- The scripts choose `cuda`, or otherwise `mps`. They need a change to run on a computer with neither.
+- No trained weights are included and no final loss was recorded.
+- The model learns characters from one book, so the generated text looks like Turkish but has little meaning.
+- There are no automated tests.
 
----
+## Sources and license
 
-## 📊 Training and Licensing
+The author's own work in this repository is under the [MIT License](LICENSE). The license does **not** cover the following third-party material, which belongs to its authors and publishers:
 
-### Statistical Insights:
-
-The model has been successfully developed and trained on a designated language corpus. Key architectural parameters and statistical indicators include:
-
-* **Number of Layers ($N_{layers}$):** $L$
-* **Model Dimension ($d_{model}$):** $D$ (The dimensionality of the vector space)
-* **Number of Attention Heads ($N_{heads}$):** $H$
-* **Convergence:** Training was executed until the **Loss** metric stabilized and converged to a low minimum value (e.g., $L_{final} \approx 0.985$).
-* **Model Capacity:** The total number of trainable parameters ($P$) is defined by the chosen layer dimensions.
-
-### License
-
-Due to the fundamental nature of the implementation and the original code contributions based on the paper's principles, a specific license (e.g., the **MIT License**) will be added to the repository.
-
----
-
-## 📜 References
-
-The foundational academic work for this project:
-
-* **Attention Is All You Need** (Vaswani et al., 2017)
-    * [https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf](https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf)
+- **Model code:** based on [karpathy/ng-video-lecture](https://github.com/karpathy/ng-video-lecture) by Andrej Karpathy.
+- **Paper:** A. Vaswani et al., [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762), 2017. A copy is in `NIPS-2017-attention-is-all-you-need-Paper.pdf`.
+- **`satranc.txt`:** Stefan Zweig, *Satranç* (*Schachnovelle*), Turkish translation by Ahmet Cemal, Türkiye İş Bankası Kültür Yayınları. All rights reserved by the publisher.
+- **`nutuk.txt`:** Mustafa Kemal Atatürk, *Nutuk*. The edition of this text was not recorded.

@@ -1,6 +1,10 @@
 .venv/
 __pycache__/
+.ipynb_checkpoints/
+
+# Trained weights
+*.pth
 model_nutuk/
 model_satranc/
 
-.DS_Store/
+.DS_Store
